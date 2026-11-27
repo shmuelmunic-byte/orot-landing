@@ -958,12 +958,20 @@ function wireLeadForm(form, sourceLabel){
       page:location.href,
       ts:new Date().toISOString()
     });
-    const send=SHEET_ENDPOINT
-      ? fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:payload.toString()})
-      : Promise.resolve();
     if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='שולח...';}
-    const goThanks=()=>{ try{ location.href='thank-you.html'; }catch(e){} };
-    send.catch(()=>{}).finally(goThanks);
+    // שליחה בלחיצה עם keepalive (ממשיכה גם אם הדף נסגר), מעבר אחרי תשובה או 2.5 שנ' לכל היותר. מימוש ייחוס: yom-patuach.html (23.10)
+    let went=false;
+    const goOnce=()=>{ if(went) return; went=true; try{ location.href='thank-you.html'; }catch(e){} };
+    const body=payload.toString();
+    const beacon=()=>{ try{ navigator.sendBeacon&&navigator.sendBeacon(SHEET_ENDPOINT,new Blob([body],{type:'application/x-www-form-urlencoded;charset=UTF-8'})); }catch(e){} };
+    if(!SHEET_ENDPOINT){ goOnce(); return; }
+    try{
+      fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body})
+        // גיבוי רק בכישלון לפני המעבר, אחרת נוצרת שורה כפולה (נבדק 23.10)
+        .catch(()=>{ if(went) return; beacon(); })
+        .finally(goOnce);
+    }catch(err){ beacon(); goOnce(); }
+    setTimeout(goOnce,2500);
   });
 }
 wireLeadForm(document.getElementById('leadFormTop'), 'דף נחיתה אורות - באנר עליון');
