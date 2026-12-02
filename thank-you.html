@@ -92,6 +92,7 @@ h1{font-family:'Karantina',sans-serif;font-weight:700;letter-spacing:.045em;font
 .foot a{color:var(--blue);text-decoration:none}
 #tyEnrich{width:100%;max-width:340px;margin:0 auto 22px;display:flex;flex-direction:column;gap:10px;text-align:right}
 #tyEnrich .enrich-lead{font-weight:700;color:var(--ink);margin-bottom:2px;font-size:1rem}
+#tyEnrich .enrich-note{font-size:.78rem;color:var(--muted);line-height:1.5;margin:0 0 2px}
 #tyEnrich input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink)}
 #tyEnrich input:focus{outline:none;border-color:var(--blue)}
 #tyEnrich input[aria-invalid="true"]{border-color:#d33}
@@ -108,6 +109,7 @@ h1{font-family:'Karantina',sans-serif;font-weight:700;letter-spacing:.045em;font
 
   <form id="tyEnrich" hidden>
     <p class="enrich-lead">כדי לתאם לך את ההסעה, רק עוד שני פרטים</p>
+    <p class="enrich-note">מילוי הפרטים הוא מרצונך, והם נשמרים יחד עם הפרטים שמסרת קודם ומשמשים לתיאום ההגעה בלבד</p>
     <div class="ef"><input id="ty-school" name="school" type="text" placeholder="מוסד לימודים נוכחי (ישיבה או בית ספר)" autocomplete="off"><span class="eerr" hidden>נא למלא מוסד לימודים</span></div>
     <div class="ef"><input id="ty-city" name="city" type="text" placeholder="עיר או יישוב מגורים" autocomplete="address-level2"><span class="eerr" hidden>נא למלא מקום מגורים</span></div>
     <button type="submit" class="btn btn-out" id="tyEnrichBtn">שמור את הפרטים</button>

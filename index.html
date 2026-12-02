@@ -453,6 +453,8 @@ html.a11y-invert .a11y-btn,html.a11y-invert .a11y-panel{filter:invert(1) hue-rot
 .consent input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
 .consent a{color:var(--blue);text-decoration:underline}
 .consent-err{display:block;color:#c0392b;font-size:.82rem;margin-bottom:12px;font-weight:600}
+.consent-note{font-size:.78rem;color:var(--muted);line-height:1.55;margin:0 0 12px;text-align:right}
+.consent-note a{color:var(--blue);text-decoration:underline}
 /* legal links in footer */
 .legal-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:.85rem}
 .legal-links a{color:#cfe0ee;text-decoration:underline}
@@ -765,6 +767,7 @@ if(p.readable)c.add('a11y-readable');if(p.lines)c.add('a11y-lines');if(p.noanim)
           <div class="field"><label for="phone">טלפון</label><input id="phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05X-XXXXXXX" required aria-required="true" aria-describedby="phone-err"><span id="phone-err" class="err" role="alert" hidden>נא למלא מספר טלפון תקין (10 ספרות)</span></div>
           <label class="consent" for="consent"><input type="checkbox" id="consent" name="consent" required aria-required="true"><span>אני מאשר שאפשר לחזור אליי בטלפון או בוואטסאפ בנוגע למכינה, וקראתי את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label>
           <span id="consent-err" class="consent-err" role="alert" hidden>יש לאשר את מדיניות הפרטיות כדי לשלוח</span>
+          <p class="consent-note">מילוי הפרטים הוא מרצונך, ובלעדיהם לא נוכל לחזור אליך. מכינת אורות טלמון משתמשת בשם ובטלפון רק כדי לחזור אליך בנוגע להרשמה, ולא לדיוור. הפרטים נשמרים בגיליון גוגל של המכינה, זמינים לרועי קפח ולספקי שירות שפועלים בשמנו, ואנחנו מודדים את ההמרה דרך מטא וגוגל. לעיון, תיקון או מחיקה של הפרטים: רועי קפח, <a href="tel:0542520537" dir="ltr">054-252-0537</a>. פרטים נוספים ב<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>
           <button type="submit" class="btn btn-gold" data-primary-cta>שלח, אני רוצה לבוא</button>
         </form>
         <p class="orwa">או פשוט <a href="https://wa.me/972542520537?text=%D7%94%D7%99%D7%99%20%D7%A8%D7%95%D7%A2%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%9E%D7%9B%D7%99%D7%A0%D7%AA%20%D7%90%D7%95%D7%A8%D7%95%D7%AA%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%91%D7%99%D7%A7%D7%95%D7%A8" target="_blank" rel="noopener">כתוב לרועי בוואטסאפ ▸</a></p>
@@ -956,7 +959,10 @@ function wireLeadForm(form, sourceLabel){
       referrer:ATTR.referrer,
       click_id:ATTR.click_id,
       page:location.href,
-      ts:new Date().toISOString()
+      ts:new Date().toISOString(),
+      // תיעוד הסכמה (תיקון 13): ערך ההסכמה וגרסת נוסח היידוע שהוצג, יחד עם ts שבשורה
+      consent:'yes',
+      consent_v:'2026-12-02'
     });
     if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='שולח...';}
     // שליחה בלחיצה עם keepalive (ממשיכה גם אם הדף נסגר), מעבר אחרי תשובה או 2.5 שנ' לכל היותר. מימוש ייחוס: yom-patuach.html (23.10)

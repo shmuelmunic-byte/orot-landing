@@ -430,6 +430,8 @@ html.a11y-invert .a11y-btn,html.a11y-invert .a11y-panel{filter:invert(1) hue-rot
 .consent input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
 .consent a{color:var(--blue);text-decoration:underline}
 .consent-err{display:block;color:#c0392b;font-size:.82rem;margin-bottom:12px;font-weight:600}
+.consent-note{font-size:.78rem;color:var(--muted);line-height:1.55;margin:0 0 12px;text-align:right}
+.consent-note a{color:var(--blue);text-decoration:underline}
 /* בחירת דרך הגעה - כרטיסים לחיצים, RTL */
 .arrival-title{display:block;font-weight:600;font-size:.92rem;margin-bottom:8px}
 .arrival-group{display:flex;flex-direction:column;gap:10px}
@@ -599,6 +601,7 @@ body.sticky-on .a11y-btn{bottom:84px}
         </div>
         <label class="consent" for="t-consent"><input type="checkbox" id="t-consent" name="consent" required aria-required="true"><span>אני מאשר שאפשר לחזור אליי בטלפון או בוואטסאפ בנוגע למכינה, וקראתי את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label>
         <span class="consent-err" role="alert" hidden>יש לאשר את מדיניות הפרטיות כדי לשלוח</span>
+        <p class="consent-note">מילוי הפרטים הוא מרצונך, ובלעדיהם לא נוכל לחזור אליך. מכינת אורות טלמון משתמשת בשם ובטלפון רק כדי לחזור אליך בנוגע להרשמה, ולא לדיוור. הפרטים נשמרים בגיליון גוגל של המכינה, זמינים לרועי קפח ולספקי שירות שפועלים בשמנו, ואנחנו מודדים את ההמרה דרך מטא וגוגל. לעיון, תיקון או מחיקה של הפרטים: רועי קפח, <a href="tel:0542520537" dir="ltr">054-252-0537</a>. פרטים נוספים ב<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>
         <button type="submit" class="btn btn-gold" data-primary-cta>אני מגיע ליום הפתוח</button>
       </form>
       <p class="orwa">או פשוט <a href="https://wa.me/972542520537?text=%D7%94%D7%99%D7%99%20%D7%A8%D7%95%D7%A2%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%94%D7%99%D7%95%D7%9D%20%D7%94%D7%A4%D7%AA%D7%95%D7%97%20%D7%91-30.12%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D" target="_blank" rel="noopener">כתוב לרועי בוואטסאפ &#9656;</a></p>
@@ -723,6 +726,7 @@ body.sticky-on .a11y-btn{bottom:84px}
         </div>
         <label class="consent" for="b-consent"><input type="checkbox" id="b-consent" name="consent" required aria-required="true"><span>אני מאשר שאפשר לחזור אליי בטלפון או בוואטסאפ בנוגע למכינה, וקראתי את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label>
         <span class="consent-err" role="alert" hidden>יש לאשר את מדיניות הפרטיות כדי לשלוח</span>
+        <p class="consent-note">מילוי הפרטים הוא מרצונך, ובלעדיהם לא נוכל לחזור אליך. מכינת אורות טלמון משתמשת בשם ובטלפון רק כדי לחזור אליך בנוגע להרשמה, ולא לדיוור. הפרטים נשמרים בגיליון גוגל של המכינה, זמינים לרועי קפח ולספקי שירות שפועלים בשמנו, ואנחנו מודדים את ההמרה דרך מטא וגוגל. לעיון, תיקון או מחיקה של הפרטים: רועי קפח, <a href="tel:0542520537" dir="ltr">054-252-0537</a>. פרטים נוספים ב<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>
         <button type="submit" class="btn btn-gold">אני מגיע ליום הפתוח</button>
       </form>
       <p class="orwa">מעדיף לדבר? <a href="https://wa.me/972542520537?text=%D7%94%D7%99%D7%99%20%D7%A8%D7%95%D7%A2%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%94%D7%99%D7%95%D7%9D%20%D7%94%D7%A4%D7%AA%D7%95%D7%97%20%D7%91-30.12%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D" target="_blank" rel="noopener">כתוב לרועי בוואטסאפ &#9656;</a></p>
@@ -944,6 +948,9 @@ function wireLeadForm(form, sourceLabel){
       click_id:ATTR.click_id,
       page:location.href,
       ts:new Date().toISOString(),
+      // תיעוד הסכמה (תיקון 13): ערך ההסכמה וגרסת נוסח היידוע שהוצג, יחד עם ts שבשורה
+      consent:'yes',
+      consent_v:'2026-12-02',
       // ל-Conversions API (1.11): מזהי הדפדפן של מטא, כדי שההרשמה מהגיליון תתאים לאדם שראה את המודעה
       fbp:(document.cookie.match(/(?:^|;\s*)_fbp=([^;]+)/)||[])[1]||'',
       fbc:(document.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/)||[])[1]||'',
