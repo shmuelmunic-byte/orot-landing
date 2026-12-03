@@ -939,7 +939,7 @@ function wireLeadForm(form, sourceLabel){
     window.__np=window.__np||function(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('972')===0)d='0'+d.slice(3);if(d.indexOf('00')===0)d=d.slice(1);if(d.length===9&&d.charAt(0)==='5')d='0'+d;return d;};
     mark(phone, !/^0\d{8,9}$/.test(window.__np(phone.value)));
     const consErr=form.querySelector('.consent-err');
-    const consBad=!consent.checked;
+    const consBad=!!consent&&!consent.checked; // בלי תיבה בדף: לא חוסמים ולא זורקים שגיאה (Clarity: consent.checked is null)
     if(consErr)consErr.hidden=!consBad;
     if(consBad){ok=false;firstBad=firstBad||consent;}
     if(!ok){ if(firstBad&&firstBad.focus) firstBad.focus(); return; }
@@ -961,7 +961,7 @@ function wireLeadForm(form, sourceLabel){
       page:location.href,
       ts:new Date().toISOString(),
       // תיעוד הסכמה (תיקון 13): ערך ההסכמה וגרסת נוסח היידוע שהוצג, יחד עם ts שבשורה
-      consent:'yes',
+      consent:(consent&&consent.checked)?'yes':'',
       consent_v:'2026-12-02'
     });
     if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='שולח...';}

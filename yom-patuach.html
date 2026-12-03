@@ -911,7 +911,7 @@ function wireLeadForm(form, sourceLabel){
       if(aBad){ok=false;firstBad=firstBad||arrivalEls[0];}
     }
     const consErr=form.querySelector('.consent-err');
-    const consBad=!consent.checked;
+    const consBad=!!consent&&!consent.checked; // בלי תיבה בדף: לא חוסמים ולא זורקים שגיאה (Clarity: consent.checked is null)
     if(consErr)consErr.hidden=!consBad;
     if(consBad){ok=false;firstBad=firstBad||consent;}
     // 4.11: מציגים שגיאה אחת בכל פעם, של השדה הראשון שחסר (הקלטה 4.11: 4 שגיאות בבת אחת, הנער עזב תוך 4 שניות)
@@ -949,7 +949,7 @@ function wireLeadForm(form, sourceLabel){
       page:location.href,
       ts:new Date().toISOString(),
       // תיעוד הסכמה (תיקון 13): ערך ההסכמה וגרסת נוסח היידוע שהוצג, יחד עם ts שבשורה
-      consent:'yes',
+      consent:(consent&&consent.checked)?'yes':'',
       consent_v:'2026-12-02',
       // ל-Conversions API (1.11): מזהי הדפדפן של מטא, כדי שההרשמה מהגיליון תתאים לאדם שראה את המודעה
       fbp:(document.cookie.match(/(?:^|;\s*)_fbp=([^;]+)/)||[])[1]||'',
