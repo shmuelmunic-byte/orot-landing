@@ -2,5 +2,8 @@
   "redirects": [
     { "source": "/yompatuach", "destination": "/yom-patuach.html" },
     { "source": "/yp", "destination": "/yom-patuach.html" }
+  ],
+  "rewrites": [
+    { "source": "/api/lead", "destination": "https://script.google.com/macros/s/AKfycbwlHjCk9ioE_lZHfoTLJSs-zKxQepK0l2qkCy3Ifa8xV3BvIr7NfQVruMgn48inL-X8jw/exec" }
   ]
 }

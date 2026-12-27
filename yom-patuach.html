@@ -865,6 +865,7 @@ const ATTR=(function(){
 // form + validation (הודעות שגיאה בעברית, נגיש)
 // כתובת ה-Google Apps Script (Web App). הדבק כאן את ה-URL שמסתיים ב-/exec:
 const SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbwlHjCk9ioE_lZHfoTLJSs-zKxQepK0l2qkCy3Ifa8xV3BvIr7NfQVruMgn48inL-X8jw/exec';
+const LEAD_PROXY='/api/lead'; // אותו Apps Script, דרך הדומיין של האתר
 // חיווט אחיד לכל טופס ליד בדף (הירו/באנר עליון + טופס תחתון), אותו מנגנון שליחה ומדידה
 function wireLeadForm(form, sourceLabel){
   if(!form) return;
@@ -963,14 +964,18 @@ function wireLeadForm(form, sourceLabel){
     const goThanks=()=>{ try{ location.href=isOpenDay?'thank-you.html?t=yom':'thank-you.html'; }catch(e){} };
     if(isOpenDay){
       let went=false; const goOnce=()=>{ if(!went){ went=true; goThanks(); } };
-      const body=new URLSearchParams(leadData).toString();
-      try{
-        fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body})
-          // גיבוי רק בכישלון אמיתי לפני המעבר. אחרי המעבר הדפדפן "מכשיל" את הבקשה אבל keepalive ממשיך לשלוח, וגיבוי היה יוצר שורה כפולה (נבדק 23.10)
-          .catch(()=>{ if(went) return; try{ navigator.sendBeacon&&navigator.sendBeacon(SHEET_ENDPOINT,new Blob([body],{type:'application/x-www-form-urlencoded;charset=UTF-8'})); }catch(err){} })
-          .finally(goOnce);
-      }catch(err){ try{ navigator.sendBeacon&&navigator.sendBeacon(SHEET_ENDPOINT,new Blob([body],{type:'application/x-www-form-urlencoded;charset=UTF-8'})); }catch(e2){} goOnce(); }
-      setTimeout(goOnce,2500); // לא מחכים יותר מ-2.5 שנ'; keepalive ממשיך לשלוח גם אחרי המעבר
+      // 27.12: שולחים דרך הדומיין של האתר (/api/lead, rewrite ב-vercel.json), כי סינון יכול לחסום את script.google.com.
+      // Apps Script עונה בהפניה (302) רק אחרי שהשורה נכתבה, אז opaqueredirect = אישור קבלה. נרשם ב-orot_lead_ok, ודף התודה לא שולח שוב.
+      const confirmLead=()=>{ try{ sessionStorage.setItem('orot_lead_ok', leadEventId); }catch(e){} };
+      const post=(url,opts,data)=>fetch(url,Object.assign({method:'POST',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams(data).toString()},opts));
+      const sendLead=async()=>{
+        try{ const r=await post(LEAD_PROXY,{redirect:'manual'},leadData); if(r.type==='opaqueredirect'){ confirmLead(); return; } }catch(err){}
+        if(went) return; // כבר בדף התודה: הוא זה שישלח שוב
+        // גיבוי ישיר לגוגל, במצב enrich: אם השורה בכל זאת נכתבה לא תיווצר שורה שנייה. לא מסמנים אישור, כי no-cors לא מגלה אם הצליח
+        try{ await post(SHEET_ENDPOINT,{mode:'no-cors'},Object.assign({},leadData,{mode:'enrich'})); }catch(err){}
+      };
+      sendLead().finally(goOnce);
+      setTimeout(goOnce,2500); // לא מחכים יותר מ-2.5 שנ'; keepalive ממשיך לשלוח גם אחרי המעבר, ודף התודה מוודא
     } else {
       const send=SHEET_ENDPOINT
         ? fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams(leadData).toString()})

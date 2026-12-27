@@ -144,20 +144,33 @@ document.title='נתראה ביום הפתוח · מכינת אורות';
 var SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbwlHjCk9ioE_lZHfoTLJSs-zKxQepK0l2qkCy3Ifa8xV3BvIr7NfQVruMgn48inL-X8jw/exec';
 var ld=null; try{ ld=JSON.parse(sessionStorage.getItem('orot_lead_data')||'null'); }catch(e){}
 if(ld && ld.leadId){
-  var enriched=false;
-  var sendOnce=function(extra){
-    if(enriched) return;
-    enriched=true;
+  // 27.12: שליחה דרך הדומיין של האתר, עם אישור קבלה וניסיונות חוזרים. תמיד mode=enrich:
+  // אם השורה קיימת היא רק מתעדכנת, ואם ההרשמה הראשונה לא הגיעה נוספת שורה מלאה (ומייל לרועי).
+  var LEAD_PROXY='/api/lead';
+  var extra={}, confirmed=false, busy=false, again=false, tries=0;
+  try{ confirmed=sessionStorage.getItem('orot_lead_ok')===ld.leadId; }catch(e){}
+  var post=function(url,opts){
     var p=new URLSearchParams(ld);
     p.set('mode','enrich');
-    if(extra&&extra.school) p.set('school', extra.school);
-    if(extra&&extra.city) p.set('city', extra.city);
+    if(extra.school) p.set('school', extra.school);
+    if(extra.city) p.set('city', extra.city);
     p.set('ts', new Date().toISOString());
-    var body=p.toString();
-    try{ fetch(SHEET_ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body}); }
-    catch(e){ try{ navigator.sendBeacon&&navigator.sendBeacon(SHEET_ENDPOINT, new Blob([body],{type:'application/x-www-form-urlencoded;charset=UTF-8'})); }catch(e2){} }
-    try{ sessionStorage.removeItem('orot_lead_data'); }catch(e){}
+    return fetch(url,Object.assign({method:'POST',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:p.toString()},opts));
   };
+  var send=function(){
+    if(busy){ again=true; return; } // לא שתי בקשות במקביל
+    busy=true; again=false; tries++;
+    post(LEAD_PROXY,{redirect:'manual'})
+      .then(function(r){ if(r.type!=='opaqueredirect') throw 0; confirmed=true; try{ sessionStorage.setItem('orot_lead_ok', ld.leadId); if(extra.school) sessionStorage.removeItem('orot_lead_data'); }catch(e){} })
+      .catch(function(){ confirmed=false; return post(SHEET_ENDPOINT,{mode:'no-cors'}).catch(function(){}); })
+      .then(function(){ busy=false; if(again){ tries=0; send(); } else if(!confirmed && tries<4) setTimeout(function(){ if(!confirmed && !busy) send(); }, 4000*tries); });
+  };
+  // אין אישור מהטופס: מחכים עד 10 שנ' מרגע הלחיצה, כדי שהבקשה הראשונה תסיים לכתוב ולא תיווצר שורה כפולה
+  if(!confirmed){
+    var age=Date.now()-(Date.parse(ld.ts)||0);
+    setTimeout(function(){ if(!confirmed && !busy) send(); }, Math.max(0, Math.min(10000, 10000-age)));
+  }
+  var sendOnce=function(ex){ extra=ex||{}; tries=0; send(); };
   var ef=document.getElementById('tyEnrich');
   if(ef){
     ef.hidden=false;
