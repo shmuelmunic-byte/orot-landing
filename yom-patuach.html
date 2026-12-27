@@ -969,10 +969,11 @@ function wireLeadForm(form, sourceLabel){
       const confirmLead=()=>{ try{ sessionStorage.setItem('orot_lead_ok', leadEventId); }catch(e){} };
       const post=(url,opts,data)=>fetch(url,Object.assign({method:'POST',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams(data).toString()},opts));
       const sendLead=async()=>{
-        try{ const r=await post(LEAD_PROXY,{redirect:'manual'},leadData); if(r.type==='opaqueredirect'){ confirmLead(); return; } }catch(err){}
+        let mode='enrich';
+        try{ const r=await post(LEAD_PROXY,{redirect:'manual'},leadData); if(r.type==='opaqueredirect'){ confirmLead(); return; } if(r.status!==504) mode=''; }catch(err){}
         if(went) return; // כבר בדף התודה: הוא זה שישלח שוב
-        // גיבוי ישיר לגוגל, במצב enrich: אם השורה בכל זאת נכתבה לא תיווצר שורה שנייה. לא מסמנים אישור, כי no-cors לא מגלה אם הצליח
-        try{ await post(SHEET_ENDPOINT,{mode:'no-cors'},Object.assign({},leadData,{mode:'enrich'})); }catch(err){}
+        // גיבוי ישיר לגוגל. השרת ענה בשגיאה = לא נכתב, שולחים הרשמה מלאה. החיבור נפל או 504 = אולי נכתב, שולחים enrich כדי שלא תיווצר שורה שנייה. לא מסמנים אישור, כי no-cors לא מגלה אם הצליח
+        try{ await post(SHEET_ENDPOINT,{mode:'no-cors'},mode?Object.assign({},leadData,{mode}):leadData); }catch(err){}
       };
       sendLead().finally(goOnce);
       setTimeout(goOnce,2500); // לא מחכים יותר מ-2.5 שנ'; keepalive ממשיך לשלוח גם אחרי המעבר, ודף התודה מוודא
